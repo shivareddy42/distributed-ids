@@ -1,0 +1,10 @@
+node:
+  id: node-1
+  model: isolation_forest
+  detection_threshold: 0.85
+  training_interval: 300
+  mqtt:
+    broker: localhost
+    port: 1883
+    topic_predictions: ids/predictions
+    topic_models: ids/models

@@ -1,0 +1,35 @@
+version: "3.8"
+services:
+  mqtt-broker:
+    image: eclipse-mosquitto:2
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./configs/mosquitto.conf:/mosquitto/config/mosquitto.conf
+
+  aggregator:
+    build: .
+    command: python -m src.aggregator --config configs/aggregator.yaml
+    depends_on:
+      - mqtt-broker
+    environment:
+      - MQTT_BROKER=mqtt-broker
+
+  edge-node:
+    build: .
+    command: python -m src.edge_node --node-id node-${HOSTNAME} --config configs/node.yaml
+    depends_on:
+      - mqtt-broker
+      - aggregator
+    environment:
+      - MQTT_BROKER=mqtt-broker
+    deploy:
+      replicas: 3
+
+  dashboard:
+    build: .
+    command: streamlit run src/dashboard.py --server.port 8501
+    ports:
+      - "8501:8501"
+    depends_on:
+      - mqtt-broker

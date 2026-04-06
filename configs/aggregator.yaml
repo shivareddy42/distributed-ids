@@ -1,0 +1,7 @@
+aggregator:
+  min_nodes_for_aggregation: 2
+  aggregation_interval: 60
+  mqtt:
+    broker: localhost
+    port: 1883
+    topic_models: ids/models
